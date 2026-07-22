@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Kas Pro - SMK Samudra Cisolok</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            padding: 24px 20px;
+            color: #ffffff;
+            text-align: center;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .header h1 { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+        .header p { font-size: 12px; color: #bfdbfe; }
+
+        .form-body { padding: 20px; }
+
+        .input-group { margin-bottom: 14px; }
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #0f172a;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #2563eb;
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .section-divider {
+            border-top: 1px solid #e2e8f0;
+            margin: 18px 0 14px 0;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: #2563eb;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .btn-add {
+            background: #eff6ff;
+            color: #2563eb;
+            border: 1px dashed #2563eb;
+            padding: 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .btn-remove {
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            padding: 0 12px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-calc {
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 12px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .result-section {
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 16px;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+        }
+
+        .result-row:not(:last-child) { border-bottom: 1px dashed #f1f5f9; }
+        .result-label { font-size: 12px; color: #64748b; font-weight: 500; }
+        .result-value { font-size: 14px; font-weight: 700; color: #0f172a; }
+        .result-value.highlight { color: #2563eb; font-size: 16px; }
+        .result-value.daily { color: #10b981; }
+
+        .btn-wa {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <span class="badge">SMK Samudra Cisolok</span>
+            <h1>Kalkulator Kas & Perpisahan 🎓</h1>
+            <p>Sistem Anggaran Transparan & Otomatis</p>
+        </div>
+
+        <!-- Form Input -->
+        <div class="form-body">
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Nama Kelas</label>
+                    <input type="text" id="namaKelas" value="XII TKJ 2" oninput="simpanData()">
+                </div>
+                <div class="input-group">
+                    <label>Jumlah Siswa</label>
+                    <input type="number" id="jumlahSiswa" value="27" oninput="simpanData()">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Nama Acara / Keperluan</label>
+                <input type="text" id="namaAcara" value="Perpisahan & Kenang-kenangan" oninput="simpanData()">
+            </div>
+
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Target Anggaran (Rp)</label>
+                    <input type="text" id="totalAnggaran" value="3.000.000" onkeyup="formatInputRupiah(this); simpanData()">
+                </div>
+                <div class="input-group">
+                    <label>Saldo Kas Ada (Rp)</label>
+                    <input type="text" id="kasSaatIni" value="500.000" onkeyup="formatInputRupiah(this); simpanData()">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="input-group">
+                    <label>Target Waktu (Bulan)</label>
+                    <input type="number" id="jumlahBulan" value="8" oninput="simpanData()">
+                </div>
+                <div class="input-group">
+                    <label>Pembulatan Hasil</label>
+                    <select id="opsiPembulatan" onchange="hitungAnggaran(); simpanData()">
+                        <option value="none">Tanpa Pembulatan</option>
+                        <option value="1000" selected>Atas (Rp 1.000)</option>
+                        <option value="5000">Atas (Rp 5.000)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Breakdown Pengeluaran -->
+            <div class="section-divider"></div>
+            <div class="section-title">📋 Rincian Pengeluaran (Transparansi)</div>
+            <div id="breakdownContainer">
+                <div class="breakdown-item">
+                    <input type="text" placeholder="Item (misal: Banner)" value="Sewa Tempat / Acara" class="item-nama">
+                    <input type="text" placeholder="Nominal" value="1.500.000" class="item-harga" onkeyup="formatInputRupiah(this)">
+                    <button class="btn-remove" onclick="hapusItem(this)">×</button>
+                </div>
+                <div class="breakdown-item">
+                    <input type="text" placeholder="Item" value="Kenang-kenangan Guru" class="item-nama">
+                    <input type="text" placeholder="Nominal" value="1.500.000" class="item-harga" onkeyup="formatInputRupiah(this)">
+                    <button class="btn-remove" onclick="hapusItem(this)">×</button>
+                </div>
+            </div>
+            <button class="btn-add" onclick="tambahItem()">+ Tambah Rincian Biaya</button>
+
+            <!-- Info Pembayaran -->
+            <div class="section-divider"></div>
+            <div class="section-title">💳 Info Pembayaran Bendahara</div>
+            <div class="input-group">
+                <input type="text" id="infoRekening" placeholder="Misal: DANA/ShopeePay: 08123456789 (a.n. Siska)" value="DANA / Seabank: 0857-XXXX-XXXX (a.n Bendahara)" oninput="simpanData()">
+            </div>
+
+            <button class="btn-calc" onclick="hitungAnggaran()">🧮 Hitung & Perbarui Rincian</button>
+        </div>
+
+        <!-- Hasil Simulasi -->
+        <div class="result-section">
+            <div class="result-card">
+                <div class="result-row">
+                    <span class="result-label">Sisa Kekurangan Anggaran:</span>
+                    <span class="result-value" id="sisaAnggaran">Rp 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Total Beban / Siswa:</span>
+                    <span class="result-value" id="perSiswaTotal">Rp 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Cicilan per Bulan:</span>
+                    <span class="result-value highlight" id="perSiswaBulan">Rp 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Cicilan per Minggu:</span>
+                    <span class="result-value" id="perSiswaMinggu">Rp 0</span>
+                </div>
+                <div class="result-row">
+                    <span class="result-label">Setara Nabung / Hari:</span>
+                    <span class="result-value daily" id="perSiswaHari">Rp 0</span>
+                </div>
+            </div>
+
+            <button class="btn-wa" onclick="shareWhatsApp()">
+                📱 Copy Format Pesan WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        function formatInputRupiah(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value === "") { input.value = ""; return; }
+            input.value = new Intl.NumberFormat('id-ID').format(value);
+        }
+
+        function parseCleanNumber(val) {
+            return parseFloat(val.toString().replace(/\./g, '')) || 0;
+        }
+
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { 
+                style: 'currency', 
+                currency: 'IDR', 
+                maximumFractionDigits: 0 
+            }).format(angka);
+        }
+
+        function bulatkanAtas(val, kelipatan) {
+            if (kelipatan === "none" || !kelipatan) return val;
+            let k = parseInt(kelipatan);
+            return Math.ceil(val / k) * k;
+        }
+
+        function tambahItem() {
+            let container = document.getElementById('breakdownContainer');
+            let div = document.createElement('div');
+            div.className = 'breakdown-item';
+            div.innerHTML = `
+                <input type="text" placeholder="Item Pengeluaran" class="item-nama">
+                <input type="text" placeholder="Nominal" class="item-harga" onkeyup="formatInputRupiah(this)">
+                <button class="btn-remove" onclick="hapusItem(this)">×</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function hapusItem(btn) {
+            btn.parentElement.remove();
+            hitungAnggaran();
+        }
+
+        function hitungAnggaran() {
+            let total = parseCleanNumber(document.getElementById('totalAnggaran').value);
+            let kasAda = parseCleanNumber(document.getElementById('kasSaatIni').value);
+            let siswa = parseInt(document.getElementById('jumlahSiswa').value) || 1;
+            let bulan = parseInt(document.getElementById('jumlahBulan').value) || 1;
+            let opsi = document.getElementById('opsiPembulatan').value;
+
+            let sisaKekurangan = Math.max(0, total - kasAda);
+            let totalPerSiswa = sisaKekurangan / siswa;
+            
+            let bulanRaw = totalPerSiswa / bulan;
+            let bulanPerSiswa = bulatkanAtas(bulanRaw, opsi);
+            let mingguPerSiswa = bulatkanAtas(bulanPerSiswa / 4, opsi === 'none' ? 'none' : '1000');
+            let hariPerSiswa = Math.ceil(bulanPerSiswa / 25);
+
+            document.getElementById('sisaAnggaran').innerText = formatRupiah(sisaKekurangan);
+            document.getElementById('perSiswaTotal').innerText = formatRupiah(totalPerSiswa);
+            document.getElementById('perSiswaBulan').innerText = formatRupiah(bulanPerSiswa);
+            document.getElementById('perSiswaMinggu').innerText = formatRupiah(mingguPerSiswa);
+            document.getElementById('perSiswaHari').innerText = formatRupiah(hariPerSiswa);
+        }
+
+        function shareWhatsApp() {
+            let kelas = document.getElementById('namaKelas').value;
+            let acara = document.getElementById('namaAcara').value;
+            let total = document.getElementById('totalAnggaran').value;
+            let kasAda = document.getElementById('kasSaatIni').value;
+            let siswa = document.getElementById('jumlahSiswa').value;
+            let bulan = document.getElementById('jumlahBulan').value;
+            let rekening = document.getElementById('infoRekening').value;
+            
+            let sisaAnggaran = document.getElementById('sisaAnggaran').innerText;
+            let perSiswaBulan = document.getElementById('perSiswaBulan').innerText;
+            let perSiswaMinggu = document.getElementById('perSiswaMinggu').innerText;
+            let perSiswaHari = document.getElementById('perSiswaHari').innerText;
+
+            // Ambil rincian biaya
+            let items = document.querySelectorAll('.breakdown-item');
+            let listRincian = "";
+            items.forEach((item) => {
+                let nama = item.querySelector('.item-nama').value;
+                let harga = item.querySelector('.item-harga').value;
+                if(nama && harga) {
+                    listRincian += `  • ${nama}: Rp ${harga}\n`;
+                }
+            });
+
+            let text = `*PENGUMUMAN PATUNGAN KELAS ${kelas.toUpperCase()}* 📢\n` +
+                       `*SMK SAMUDRA CISOLOK*\n\n` +
+                       `📌 *Keperluan:* ${acara}\n` +
+                       `💰 *Total Target:* Rp ${total}\n` +
+                       `💵 *Kas Terkumpul:* Rp ${kasAda}\n` +
+                       `📉 *Sisa Kekurangan:* ${sisaAnggaran}\n` +
+                       `👥 *Jumlah Anggota:* ${siswa} Siswa\n` +
+                       `⏱️ *Target:* ${bulan} Bulan\n\n` +
+                       (listRincian ? `📋 *RINCIAN PENGELUARAN:*\n${listRincian}\n` : '') +
+                       `-----------------------------------\n` +
+                       `💡 *IURAN PER SISWA:*\n` +
+                       `• Per Bulan: *${perSiswaBulan}*\n` +
+                       `• Per Minggu: *${perSiswaMinggu}*\n` +
+                       `• Setara Nabung: *${perSiswaHari}/hari* 🔥\n` +
+                       `-----------------------------------\n\n` +
+                       (rekening ? `💳 *PEMBAYARAN VIA:*\n${rekening}\n\n` : '') +
+                       `Yuk disisihkan dari uang jajan harian ya guys biar pas perpisahan lancar! 🙏✨`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Format WhatsApp berhasil disalin! Tinggal paste di grup kelas.");
+            });
+        }
+
+        // Auto Save ke Browser (localStorage)
+        function simpanData() {
+            let data = {
+                kelas: document.getElementById('namaKelas').value,
+                siswa: document.getElementById('jumlahSiswa').value,
+                acara: document.getElementById('namaAcara').value,
+                total: document.getElementById('totalAnggaran').value,
+                kas: document.getElementById('kasSaatIni').value,
+                bulan: document.getElementById('jumlahBulan').value,
+                rekening: document.getElementById('infoRekening').value
+            };
+            localStorage.setItem('kalkulator_kas_data', JSON.stringify(data));
+        }
+
+        function muatData() {
+            let saved = localStorage.getItem('kalkulator_kas_data');
+            if (saved) {
+                let data = JSON.parse(saved);
+                if(data.kelas) document.getElementById('namaKelas').value = data.kelas;
+                if(data.siswa) document.getElementById('jumlahSiswa').value = data.siswa;
+                if(data.acara) document.getElementById('namaAcara').value = data.acara;
+                if(data.total) document.getElementById('totalAnggaran').value = data.total;
+                if(data.kas) document.getElementById('kasSaatIni').value = data.kas;
+                if(data.bulan) document.getElementById('jumlahBulan').value = data.bulan;
+                if(data.rekening) document.getElementById('infoRekening').value = data.rekening;
+            }
+            hitungAnggaran();
+        }
+
+        window.onload = muatData;
+    </script>
+</body>
+</html>
